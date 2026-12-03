@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { Horario } from '../../models/doctor';
 import { MetodoPago, METODOS_EN_LINEA } from '../../models/pago';
 import {
@@ -40,6 +41,8 @@ export class ReservaEnLinea implements OnInit {
   cargando = signal(false);
   cargandoDoctores = signal(false);
   cargandoHorarios = signal(false);
+  buscandoDni = signal(false);
+  avisoDni = signal('');
   enviando = signal(false);
   mensaje = signal('');
 
@@ -106,6 +109,35 @@ export class ReservaEnLinea implements OnInit {
     this.formulario.controls.fecha.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.cargarHorarios());
+
+    // Cuando el DNI llega a 8 digitos: autocompleta nombres y apellidos desde RENIEC
+    this.formulario.controls.dni.valueChanges
+      .pipe(
+        tap(() => this.avisoDni.set('')),
+        filter((dni) => /^\d{8}$/.test(dni.trim())),
+        tap(() => this.buscandoDni.set(true)),
+        switchMap((dni) =>
+          this.publico.consultarDni(dni.trim()).pipe(
+            catchError((err: HttpErrorResponse) => {
+              this.avisoDni.set(
+                mensajeDeError(err, 'No se pudo consultar el DNI en RENIEC.') +
+                  ' Puede ingresar sus datos manualmente.',
+              );
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((datos) => {
+        this.buscandoDni.set(false);
+        if (!datos) return;
+        this.formulario.patchValue({
+          nombres: datos.nombres ?? '',
+          apellidos: datos.apellidos ?? '',
+        });
+        this.avisoDni.set('Datos autocompletados desde RENIEC.');
+      });
   }
 
   ngOnInit(): void {

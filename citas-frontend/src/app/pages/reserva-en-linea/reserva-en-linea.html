@@ -92,6 +92,11 @@
           <div class="campo">
             <label for="dni">DNI</label>
             <input id="dni" formControlName="dni" maxlength="8" inputmode="numeric" placeholder="8 dígitos" />
+            @if (buscandoDni()) {
+              <small class="ayuda">Buscando en RENIEC...</small>
+            } @else if (avisoDni()) {
+              <small class="ayuda">{{ avisoDni() }}</small>
+            }
             @if (formulario.controls.dni.touched && formulario.controls.dni.invalid) {
               <small class="error">El DNI debe tener 8 dígitos.</small>
             }

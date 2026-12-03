@@ -2,6 +2,7 @@ package com.utp.Citasmedicas.controller;
 
 import com.utp.Citasmedicas.dto.*;
 import com.utp.Citasmedicas.service.CitaService;
+import com.utp.Citasmedicas.service.ReniecService;
 import com.utp.Citasmedicas.service.ReservaPublicaService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -20,10 +21,14 @@ public class PublicoController {
 
     private final ReservaPublicaService reservaService;
     private final CitaService citaService;
+    private final ReniecService reniecService;
 
-    public PublicoController(ReservaPublicaService reservaService, CitaService citaService) {
+    public PublicoController(ReservaPublicaService reservaService,
+                             CitaService citaService,
+                             ReniecService reniecService) {
         this.reservaService = reservaService;
         this.citaService = citaService;
+        this.reniecService = reniecService;
     }
 
     // GET /api/publico/especialidades
@@ -44,6 +49,15 @@ public class PublicoController {
             @RequestParam String colegiatura,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         return citaService.disponibilidad(colegiatura, fecha, null);
+    }
+
+    // GET /api/publico/consulta-dni/71234567 -> autocompleta nombres y apellidos desde RENIEC
+    @GetMapping("/consulta-dni/{dni}")
+    public DatosDni consultarDni(@PathVariable String dni) {
+        if (!dni.matches("\\d{8}")) {
+            throw new com.utp.Citasmedicas.exception.ReglaNegocioException("El DNI debe tener 8 digitos");
+        }
+        return reniecService.consultar(dni);
     }
 
     // POST /api/publico/reservas -> reserva la cita y registra el pago, todo junto
