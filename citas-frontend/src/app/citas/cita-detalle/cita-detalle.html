@@ -44,11 +44,23 @@
       <dd>S/ {{ c.doctor.especialidad.precio }}</dd>
     </dl>
 
-    @if (acciones().length > 0) {
+    @if (fueCanceladaORechazada() && !reprogramando()) {
+      <div class="alerta-reprogramar">
+        <p>
+          Esta cita fue <strong>{{ c.estado === 'CANCELADA' ? 'cancelada' : 'rechazada' }}</strong>.
+          Puedes reprogramarla para otra fecha y horario disponible.
+        </p>
+        <button type="button" class="btn-reprogramar" (click)="abrirReprogramacion()">
+          Reprogramar cita
+        </button>
+      </div>
+    }
+
+    @if (acciones().length > 0 && !reprogramando()) {
       <div class="gestion">
         <label for="observacion">Observacion (opcional)</label>
         <textarea id="observacion" rows="2" [formControl]="observacion"
-          placeholder="Ej: Presion normal, volver en 3 meses"></textarea>
+          placeholder="Ej: Presion normal, o motivo de cancelacion"></textarea>
         @if (observacion.touched && observacion.invalid) {
           <small class="error-campo">La observacion no puede pasar de 300 caracteres.</small>
         }
@@ -58,12 +70,89 @@
               {{ etiqueta(estado) }}
             </button>
           }
+          @if (puedeCancelar()) {
+            <button type="button" class="btn-cancelar" (click)="cancelar()">Cancelar cita</button>
+          }
+          @if (puedeReprogramar()) {
+            <button type="button" class="btn-reprogramar" (click)="abrirReprogramacion()">
+              Reprogramar
+            </button>
+          }
         </div>
+      </div>
+    } @else if (puedeCancelar() && !reprogramando()) {
+      <div class="botones">
+        <button type="button" class="btn-cancelar" (click)="cancelar()">Cancelar cita</button>
+        @if (puedeReprogramar()) {
+          <button type="button" class="btn-reprogramar" (click)="abrirReprogramacion()">
+            Reprogramar
+          </button>
+        }
       </div>
     }
 
-    @if (puedeCancelar()) {
-      <button class="btn-cancelar" (click)="cancelar()">Cancelar cita</button>
+    @if (reprogramando()) {
+      <div class="panel-reprogramar">
+        <h3>Reprogramar cita {{ c.codigo }}</h3>
+
+        <div class="campo-fecha">
+          <label for="nuevaFecha">Nueva fecha</label>
+          <input
+            id="nuevaFecha"
+            type="date"
+            [min]="hoy"
+            [formControl]="nuevaFecha"
+            (change)="cargarDisponibilidad()"
+          />
+        </div>
+
+        <div class="campo-horarios">
+          <label>Horarios disponibles del Dr. {{ c.doctor.nombres }} {{ c.doctor.apellidos }}</label>
+          @if (cargandoHorarios()) {
+            <p class="cargando">Buscando horarios...</p>
+          } @else if (horarios().length === 0) {
+            <p class="sin-horarios">El doctor no tiene atención configurada para esa fecha.</p>
+          } @else {
+            <div class="slots">
+              @for (slot of horarios(); track slot.hora) {
+                <button
+                  type="button"
+                  class="slot"
+                  [disabled]="!slot.disponible"
+                  [class.seleccionado]="horaSeleccionada() === slot.hora"
+                  (click)="horaSeleccionada.set(slot.hora)"
+                >
+                  {{ slot.hora.slice(0, 5) }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="campo-obs">
+          <label for="obsReprog">Motivo / Observación (opcional)</label>
+          <textarea
+            id="obsReprog"
+            rows="2"
+            [formControl]="observacion"
+            placeholder="Ej: Reprogramada por indisponibilidad del doctor"
+          ></textarea>
+        </div>
+
+        <div class="botones">
+          <button
+            type="button"
+            class="btn-reprogramar"
+            [disabled]="!horaSeleccionada() || guardandoReprogramacion()"
+            (click)="confirmarReprogramacion()"
+          >
+            {{ guardandoReprogramacion() ? 'Guardando...' : 'Confirmar reprogramación' }}
+          </button>
+          <button type="button" class="btn-secundario" (click)="cerrarReprogramacion()">
+            Cancelar
+          </button>
+        </div>
+      </div>
     }
   }
 </section>

@@ -7,7 +7,10 @@ import { ConsultaEstado, ReservaPublicaResponse } from '../../models/publico';
 import { PublicoService } from '../../services/publico.service';
 import { mensajeDeError } from '../../utils/errores';
 
-// Consulta de una cita con codigo + DNI. Tambien es la pantalla de confirmacion al reservar.
+type Modo = 'codigo' | 'dni';
+
+// Consulta de una cita con codigo + DNI, o solo con DNI si se olvido el codigo.
+// Tambien es la pantalla de confirmacion al reservar.
 @Component({
   selector: 'app-mi-cita',
   imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
@@ -17,6 +20,8 @@ import { mensajeDeError } from '../../utils/errores';
 export class MiCita implements OnInit {
   private publico = inject(PublicoService);
   private ubicacion = inject(Location);
+
+  modo = signal<Modo>('codigo');
 
   formulario = new FormGroup({
     codigo: new FormControl('', {
@@ -30,6 +35,7 @@ export class MiCita implements OnInit {
   });
 
   reserva = signal<ReservaPublicaResponse | null>(null);
+  lista = signal<ReservaPublicaResponse[]>([]); // resultados de la busqueda solo con DNI
   cargando = signal(false);
   error = signal('');
   esNueva = signal(false); // true cuando se llega justo despues de reservar
@@ -41,16 +47,76 @@ export class MiCita implements OnInit {
       this.formulario.setValue({ codigo: estado.codigo, dni: estado.dni });
       this.esNueva.set(!!estado.nueva);
       this.buscar();
+    } else if (estado.dni) {
+      // Llego solo con DNI (no recordaba el codigo): se listan sus citas
+      this.modo.set('dni');
+      this.formulario.controls.dni.setValue(estado.dni);
+      this.buscarPorDni();
     }
   }
 
+  cambiarModo(modo: Modo): void {
+    this.modo.set(modo);
+    this.error.set('');
+    this.lista.set([]);
+    this.formulario.controls.codigo.setValue('');
+    this.formulario.markAsUntouched();
+  }
+
   consultar(): void {
+    const codigo = this.formulario.controls.codigo;
+    const dni = this.formulario.controls.dni;
+
+    if (this.modo() === 'dni') {
+      if (dni.invalid) {
+        dni.markAsTouched();
+        return;
+      }
+      this.buscarPorDni();
+      return;
+    }
+
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
     this.esNueva.set(false);
     this.buscar();
+  }
+
+  // Elegir una cita de la lista de resultados
+  verCita(r: ReservaPublicaResponse): void {
+    this.esNueva.set(false);
+    this.reserva.set(r);
+  }
+
+  // Volver desde el detalle a la lista (o al formulario si fue busqueda por codigo)
+  volverALista(): void {
+    this.reserva.set(null);
+  }
+
+  private buscarPorDni(): void {
+    const dni = this.formulario.controls.dni.value.trim();
+
+    this.cargando.set(true);
+    this.error.set('');
+    this.reserva.set(null);
+    this.lista.set([]);
+
+    this.publico.consultarPorDni(dni).subscribe({
+      next: (datos) => {
+        this.cargando.set(false);
+        if (datos.length === 1) {
+          this.reserva.set(datos[0]); // una sola cita: se muestra directo
+        } else {
+          this.lista.set(datos);
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        this.error.set(mensajeDeError(err, 'No se pudo consultar. Intente de nuevo.'));
+        this.cargando.set(false);
+      },
+    });
   }
 
   private buscar(): void {

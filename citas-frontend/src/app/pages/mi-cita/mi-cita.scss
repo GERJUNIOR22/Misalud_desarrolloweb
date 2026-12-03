@@ -83,6 +83,58 @@
     .secundario { background: $color-superficie; color: $color-texto; border: 1px solid $color-borde; }
   }
 
+  .acciones button {
+    @include boton-base;
+    cursor: pointer;
+  }
+
+  .pestanas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+
+    button {
+      padding: 0.55rem;
+      border: 1px solid $color-borde;
+      border-radius: $radio;
+      background: $color-superficie;
+      color: $color-texto;
+      font-weight: 600;
+      cursor: pointer;
+
+      &.activa {
+        background: $color-marino-claro;
+        border-color: $color-marino-claro;
+        color: #fff;
+      }
+    }
+  }
+
+  .lista-citas {
+    display: grid;
+    gap: 0.5rem;
+
+    h2 { font-size: 1.05rem; color: $color-marino; }
+
+    .item-cita {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid $color-borde;
+      border-radius: $radio;
+      background: $color-superficie;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover { border-color: $color-marino-claro; }
+
+      .item-codigo { font-weight: 700; color: $color-principal-oscuro; }
+      .item-info { font-size: 0.88rem; color: $color-neutro; }
+    }
+  }
+
   // ---- formulario de consulta ----
   .volver {
     justify-self: start;

@@ -41,4 +41,9 @@ export class CitasService {
   cambiarEstado(codigo: string, estado: EstadoCita, observacion?: string) {
     return this.http.put<Cita>(`${this.api}/${codigo}/estado`, { estado, observacion });
   }
+
+  // PUT /api/citas/CIT-00001/reprogramar   (nueva fecha y hora)
+  reprogramar(codigo: string, fecha: string, hora: string, observacion?: string) {
+    return this.http.put<Cita>(`${this.api}/${codigo}/reprogramar`, { fecha, hora, observacion });
+  }
 }

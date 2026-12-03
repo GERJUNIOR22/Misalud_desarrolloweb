@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// Reserva EN LINEA de un paciente SIN cuenta: no se crea ningun usuario.
-// Sus datos quedan solo en la ficha del paciente (tabla paciente), identificada por el DNI.
 @Service
 public class ReservaPublicaService {
 
@@ -28,12 +26,12 @@ public class ReservaPublicaService {
     private final PagoService pagoService;
 
     public ReservaPublicaService(PacienteRepository pacienteRepository,
-                                 CitaRepository citaRepository,
-                                 PagoRepository pagoRepository,
-                                 EspecialidadRepository especialidadRepository,
-                                 DoctorRepository doctorRepository,
-                                 CitaService citaService,
-                                 PagoService pagoService) {
+            CitaRepository citaRepository,
+            PagoRepository pagoRepository,
+            EspecialidadRepository especialidadRepository,
+            DoctorRepository doctorRepository,
+            CitaService citaService,
+            PagoService pagoService) {
         this.pacienteRepository = pacienteRepository;
         this.citaRepository = citaRepository;
         this.pagoRepository = pagoRepository;
@@ -46,11 +44,13 @@ public class ReservaPublicaService {
     // Solo las especialidades activas, con su precio
     public List<EspecialidadPublica> especialidades() {
         return especialidadRepository.findByActivoTrue().stream()
-                .map(e -> new EspecialidadPublica(e.getIdEspecialidad(), e.getNombre(), e.getDescripcion(), e.getPrecio()))
+                .map(e -> new EspecialidadPublica(e.getIdEspecialidad(), e.getNombre(), e.getDescripcion(),
+                        e.getPrecio()))
                 .toList();
     }
 
-    // Doctores de especialidades activas (opcionalmente de una sola), sin datos de su cuenta
+    // Doctores de especialidades activas (opcionalmente de una sola), sin datos de
+    // su cuenta
     public List<DoctorPublico> doctores(Long idEspecialidad) {
         return doctorRepository.findAll().stream()
                 .filter(d -> d.getEspecialidad() != null && d.getEspecialidad().isActivo())
@@ -60,8 +60,10 @@ public class ReservaPublicaService {
                 .toList();
     }
 
-    // Reserva + pago en UNA transaccion: si la cita no se puede reservar (horario ocupado...)
-    // o el pago falla, no queda nada guardado (ni la cita, ni el pago, ni el paciente nuevo).
+    // Reserva + pago en UNA transaccion: si la cita no se puede reservar (horario
+    // ocupado...)
+    // o el pago falla, no queda nada guardado (ni la cita, ni el pago, ni el
+    // paciente nuevo).
     @Transactional
     public ReservaPublicaResponse reservar(ReservaPublicaRequest r) {
         // Se paga ANTES de reservar, asi que solo sirven los metodos en linea
@@ -69,9 +71,10 @@ public class ReservaPublicaService {
             throw new ReglaNegocioException("Para reservar en linea pague con tarjeta, Yape, Plin o transferencia");
         }
 
-        // Si el DNI ya existe se reutiliza su ficha (sin sobrescribir sus datos); si no, se crea sin usuario
-        Paciente paciente = pacienteRepository.findById(r.getDni()).orElseGet(() ->
-                pacienteRepository.save(new Paciente(r.getDni(), r.getNombres().trim(), r.getApellidos().trim(),
+        // Si el DNI ya existe se reutiliza su ficha (sin sobrescribir sus datos); si
+        // no, se crea sin usuario
+        Paciente paciente = pacienteRepository.findById(r.getDni()).orElseGet(
+                () -> pacienteRepository.save(new Paciente(r.getDni(), r.getNombres().trim(), r.getApellidos().trim(),
                         null, r.getTelefono(), null)));
 
         CitaRequest solicitud = new CitaRequest();
@@ -98,5 +101,22 @@ public class ReservaPublicaService {
                 .findFirst()
                 .orElse(null);
         return ReservaPublicaResponse.de(cita, vigente);
+    }
+
+    // El paciente que olvido su codigo consulta SOLO con su DNI: se listan sus
+    // citas (mas recientes primero)
+    @Transactional(readOnly = true)
+    public List<ReservaPublicaResponse> consultarPorDni(String dni) {
+        List<Cita> citas = citaRepository.findByPacienteDniOrderByFechaDescHoraDesc(dni);
+        if (citas.isEmpty()) {
+            throw new RecursoNoEncontradoException("No se encontraron citas para ese DNI");
+        }
+        return citas.stream().map(c -> {
+            Pago vigente = pagoRepository.findByCitaCodigo(c.getCodigo()).stream()
+                    .filter(p -> p.getEstado() != EstadoPago.RECHAZADO)
+                    .findFirst()
+                    .orElse(null);
+            return ReservaPublicaResponse.de(c, vigente);
+        }).toList();
     }
 }

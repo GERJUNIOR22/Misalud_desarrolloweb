@@ -12,7 +12,7 @@
       <h2>¿Ya reservaste? Consulta tu cita</h2>
       <div class="campos">
         <div class="campo">
-          <input formControlName="codigo" placeholder="CIT-00007" aria-label="Código de la cita" />
+          <input formControlName="codigo" placeholder="CIT-00007 (opcional)" aria-label="Código de la cita (opcional)" />
           @if (formulario.controls.codigo.touched && formulario.controls.codigo.invalid) {
             <small class="error">Código con el formato CIT-00007.</small>
           }
@@ -25,7 +25,7 @@
         </div>
         <button type="submit" class="consultar">Consultar</button>
       </div>
-      <small class="ayuda">El código aparece en la confirmación que recibiste al reservar.</small>
+      <small class="ayuda">¿No recuerdas tu código? Escribe solo tu DNI y verás todas tus citas.</small>
     </form>
   </div>
 

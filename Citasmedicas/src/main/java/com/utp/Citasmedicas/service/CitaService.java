@@ -4,6 +4,7 @@ import com.utp.Citasmedicas.exception.*;
 import com.utp.Citasmedicas.dto.SlotDisponible;
 import com.utp.Citasmedicas.dto.CambioEstadoRequest;
 import com.utp.Citasmedicas.dto.CitaRequest;
+import com.utp.Citasmedicas.dto.ReprogramarCitaRequest;
 import com.utp.Citasmedicas.entity.*;
 import com.utp.Citasmedicas.repository.CitaRepository;
 import com.utp.Citasmedicas.repository.DoctorRepository;
@@ -198,13 +199,8 @@ public class CitaService {
         EstadoCita nuevo = request.getEstado();
 
         // Quien puede: el medico solo toca las citas de SU agenda
-        if (rol.equals("MEDICO")) {
-            if (!correo.equals(cita.getDoctor().getCorreo())) {
-                throw new SecurityException("Esa cita no es de tu agenda");
-            }
-            if (nuevo == EstadoCita.CANCELADA) {
-                throw new SecurityException("El medico no cancela: CONFIRMA, RECHAZA o COMPLETA");
-            }
+        if (rol.equals("MEDICO") && !correo.equals(cita.getDoctor().getCorreo())) {
+            throw new SecurityException("Esa cita no es de tu agenda");
         }
 
         // Que cambios se permiten (el ciclo de la cita)
@@ -221,6 +217,64 @@ public class CitaService {
         cita.setEstado(nuevo);
         if (request.getObservacion() != null && !request.getObservacion().isBlank()) {
             cita.setObservacion(request.getObservacion());
+        }
+        return citaRepository.save(cita);
+    }
+
+    // Reprogramar una cita cancelada, rechazada o activa a una nueva fecha y hora
+    @Transactional
+    public Cita reprogramar(String codigo, ReprogramarCitaRequest request, String correo, String rol) {
+        Cita cita = citaRepository.findById(codigo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la cita " + codigo));
+
+        if (rol.equals("MEDICO") && !correo.equals(cita.getDoctor().getCorreo())) {
+            throw new SecurityException("Esa cita no es de tu agenda");
+        }
+
+        if (cita.getEstado() == EstadoCita.COMPLETADA) {
+            throw new ReglaNegocioException("No se puede reprogramar una cita ya completada");
+        }
+
+        Doctor doctor = doctorRepository.buscarParaReservar(cita.getDoctor().getColegiatura())
+                .orElseThrow(() -> new ReglaNegocioException("Doctor no encontrado"));
+
+        LocalDate fecha = request.getFecha();
+        LocalTime inicio = request.getHora();
+        int duracion = cita.getDuracionMinutos();
+        LocalTime fin = inicio.plusMinutes(duracion);
+
+        if (fecha.isBefore(LocalDate.now())) {
+            throw new ReglaNegocioException("No se puede reprogramar a una fecha pasada");
+        }
+        if (fecha.equals(LocalDate.now()) && !inicio.isAfter(LocalTime.now())) {
+            throw new ReglaNegocioException("Esa hora ya paso");
+        }
+        if (!fin.isAfter(inicio)) {
+            throw new ReglaNegocioException("La cita no puede pasar de la medianoche");
+        }
+
+        DiaSemana dia = DiaSemana.de(fecha.getDayOfWeek());
+        List<HorarioMedico> horarios = horarioRepository
+                .findByDoctorColegiaturaAndDiaSemanaAndActivoTrue(doctor.getColegiatura(), dia);
+        boolean dentroDelHorario = horarios.stream().anyMatch(h ->
+                !inicio.isBefore(h.getHoraInicio()) && !fin.isAfter(h.getHoraFin()));
+        if (!dentroDelHorario) {
+            throw new ReglaNegocioException("El doctor no atiende el " + dia + " de " + inicio + " a " + fin);
+        }
+
+        List<Cita> delDia = citaRepository.citasDelDia(doctor.getColegiatura(), fecha, OCUPAN);
+        boolean cruce = delDia.stream()
+                .filter(c -> !c.getCodigo().equals(cita.getCodigo()))
+                .anyMatch(c -> c.getHora().isBefore(fin) && c.getHoraFin().isAfter(inicio));
+        if (cruce) {
+            throw new ReglaNegocioException("El doctor ya tiene una cita en ese horario");
+        }
+
+        cita.setFecha(fecha);
+        cita.setHora(inicio);
+        cita.setEstado(EstadoCita.PENDIENTE);
+        if (request.getObservacion() != null && !request.getObservacion().isBlank()) {
+            cita.setObservacion(request.getObservacion().trim());
         }
         return citaRepository.save(cita);
     }

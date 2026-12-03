@@ -37,6 +37,9 @@
       </dl>
 
       <div class="acciones">
+        @if (lista().length > 0) {
+          <button type="button" class="secundario" (click)="volverALista()">Ver mis otras citas</button>
+        }
         <a routerLink="/" class="secundario">Ir al inicio</a>
         <a routerLink="/reservar" class="principal">Reservar otra cita</a>
       </div>
@@ -45,16 +48,29 @@
     <div class="consulta">
       <a routerLink="/" class="volver">&larr; Volver al inicio</a>
       <h1>Consulta tu cita</h1>
-      <p class="bajada">Ingresa el código de tu cita y tu DNI.</p>
+      <p class="bajada">
+        {{ modo() === 'codigo' ? 'Ingresa el código de tu cita y tu DNI.' : 'Ingresa tu DNI para ver tus citas.' }}
+      </p>
+
+      <div class="pestanas" role="tablist">
+        <button type="button" role="tab" [class.activa]="modo() === 'codigo'" (click)="cambiarModo('codigo')">
+          Tengo mi código
+        </button>
+        <button type="button" role="tab" [class.activa]="modo() === 'dni'" (click)="cambiarModo('dni')">
+          Solo con mi DNI
+        </button>
+      </div>
 
       <form [formGroup]="formulario" (ngSubmit)="consultar()" novalidate>
-        <div class="campo">
-          <label for="codigo">Código de la cita</label>
-          <input id="codigo" formControlName="codigo" placeholder="CIT-00007" />
-          @if (formulario.controls.codigo.touched && formulario.controls.codigo.invalid) {
-            <small class="error-campo">Escriba el código con el formato CIT-00007.</small>
-          }
-        </div>
+        @if (modo() === 'codigo') {
+          <div class="campo">
+            <label for="codigo">Código de la cita</label>
+            <input id="codigo" formControlName="codigo" placeholder="CIT-00007" />
+            @if (formulario.controls.codigo.touched && formulario.controls.codigo.invalid) {
+              <small class="error-campo">Escriba el código con el formato CIT-00007.</small>
+            }
+          </div>
+        }
 
         <div class="campo">
           <label for="dni">DNI</label>
@@ -74,6 +90,21 @@
 
         <button type="submit" class="consultar" [disabled]="cargando()">Consultar</button>
       </form>
+
+      @if (lista().length > 0) {
+        <div class="lista-citas">
+          <h2>Tus citas ({{ lista().length }})</h2>
+          @for (c of lista(); track c.codigoCita) {
+            <button type="button" class="item-cita" (click)="verCita(c)">
+              <span class="item-codigo">{{ c.codigoCita }}</span>
+              <span class="item-info">
+                {{ c.fecha }} · {{ c.hora.slice(0, 5) }} · {{ c.doctor }}
+              </span>
+              <span class="estado" [attr.data-estado]="c.estadoCita">{{ c.estadoCita }}</span>
+            </button>
+          }
+        </div>
+      }
     </div>
   }
 </section>

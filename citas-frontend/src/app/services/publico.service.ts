@@ -36,6 +36,11 @@ export class PublicoService {
     return this.http.post<ReservaPublicaResponse>(`${this.api}/reservas`, datos);
   }
 
+  // Consulta solo con DNI: devuelve todas las citas de esa persona
+  consultarPorDni(dni: string) {
+    return this.http.get<ReservaPublicaResponse[]>(`${this.api}/citas`, { params: { dni } });
+  }
+
   // Consulta con codigo + DNI (los dos deben coincidir)
   consultar(codigo: string, dni: string) {
     return this.http.get<ReservaPublicaResponse>(`${this.api}/citas/${encodeURIComponent(codigo)}`, {

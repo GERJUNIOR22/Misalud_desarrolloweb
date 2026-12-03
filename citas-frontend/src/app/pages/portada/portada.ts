@@ -23,7 +23,8 @@ export class Portada {
   formulario = new FormGroup({
     codigo: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^CIT-\d{5}$/i)],
+      // Opcional: si no recuerda el codigo, basta con el DNI
+      validators: [Validators.pattern(/^CIT-\d{5}$/i)],
     }),
     dni: new FormControl('', {
       nonNullable: true,
@@ -39,7 +40,11 @@ export class Portada {
 
     const { codigo, dni } = this.formulario.getRawValue();
     // El DNI viaja en el "state" de la navegacion y no en la URL (no queda en el historial)
-    const estado: ConsultaEstado = { codigo: codigo.trim().toUpperCase(), dni: dni.trim() };
+    // Sin codigo: se buscan todas las citas de ese DNI
+    const estado: ConsultaEstado = { dni: dni.trim() };
+    if (codigo.trim()) {
+      estado.codigo = codigo.trim().toUpperCase();
+    }
     this.router.navigate(['/mi-cita'], { state: estado });
   }
 }

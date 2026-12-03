@@ -52,6 +52,15 @@ public class PublicoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(reservaService.reservar(request));
     }
 
+    // GET /api/publico/citas?dni=71234567 -> todas las citas de ese DNI (para quien olvido su codigo)
+    @GetMapping("/citas")
+    public List<ReservaPublicaResponse> consultarPorDni(@RequestParam String dni) {
+        if (!dni.matches("\\d{8}")) {
+            throw new com.utp.Citasmedicas.exception.ReglaNegocioException("El DNI debe tener 8 digitos");
+        }
+        return reservaService.consultarPorDni(dni);
+    }
+
     // GET /api/publico/citas/CIT-00007?dni=71234567 -> estado de la cita (sin datos de salud)
     @GetMapping("/citas/{codigo}")
     public ReservaPublicaResponse consultar(@PathVariable String codigo, @RequestParam String dni) {

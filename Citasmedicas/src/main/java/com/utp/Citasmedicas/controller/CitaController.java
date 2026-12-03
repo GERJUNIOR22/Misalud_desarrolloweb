@@ -2,6 +2,7 @@ package com.utp.Citasmedicas.controller;
 
 import com.utp.Citasmedicas.dto.CambioEstadoRequest;
 import com.utp.Citasmedicas.dto.CitaRequest;
+import com.utp.Citasmedicas.dto.ReprogramarCitaRequest;
 import com.utp.Citasmedicas.dto.SlotDisponible;
 import com.utp.Citasmedicas.entity.EstadoCita;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -88,6 +89,21 @@ public class CitaController {
                                            Authentication auth) {
         try {
             return ResponseEntity.ok(citaService.cambiarEstado(codigo, request, auth.getName(), rol(auth)));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensaje", e.getMessage()));   // 403
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));                    // 400
+        }
+    }
+
+    // PUT /api/citas/CIT-00001/reprogramar -> reprogramar a una nueva fecha y hora
+    @PutMapping("/{codigo}/reprogramar")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MEDICO')")
+    public ResponseEntity<?> reprogramar(@PathVariable String codigo,
+                                         @Valid @RequestBody ReprogramarCitaRequest request,
+                                         Authentication auth) {
+        try {
+            return ResponseEntity.ok(citaService.reprogramar(codigo, request, auth.getName(), rol(auth)));
         } catch (SecurityException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensaje", e.getMessage()));   // 403
         } catch (RuntimeException e) {

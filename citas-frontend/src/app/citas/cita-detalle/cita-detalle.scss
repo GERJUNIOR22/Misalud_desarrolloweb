@@ -91,4 +91,114 @@
     background: $color-peligro;
     color: #fff;
   }
+
+  .btn-reprogramar {
+    @include boton-base;
+    background: $color-principal;
+    color: #fff;
+
+    &:hover:not(:disabled) { background: $color-principal-oscuro; }
+  }
+
+  .btn-secundario {
+    @include boton-base;
+    background: $color-superficie;
+    color: $color-texto;
+    border: 1px solid $color-borde;
+  }
+
+  .alerta-reprogramar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: $radio;
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    margin-bottom: $espaciado;
+
+    p {
+      margin: 0;
+      color: #6d4c00;
+    }
+  }
+
+  .panel-reprogramar {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem;
+    border: 1px solid $color-borde;
+    border-radius: $radio;
+    background: #f8fafc;
+    margin-top: $espaciado;
+
+    h3 {
+      margin: 0;
+      color: $color-principal-oscuro;
+      font-size: 1.05rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type='date'],
+    textarea {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid $color-borde;
+      border-radius: $radio;
+      font-family: inherit;
+      font-size: 0.95rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .sin-horarios {
+      margin: 0;
+      color: $color-neutro;
+      font-size: 0.9rem;
+    }
+
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .slot {
+      padding: 0.45rem 0.85rem;
+      border-radius: $radio;
+      border: 1px solid $color-borde;
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: $color-principal;
+        color: $color-principal;
+      }
+
+      &.seleccionado {
+        background: $color-principal;
+        border-color: $color-principal;
+        color: #fff;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        text-decoration: line-through;
+      }
+    }
+
+    .botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  }
 }
