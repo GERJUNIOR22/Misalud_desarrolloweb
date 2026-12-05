@@ -1,33 +1,43 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { DoctoresService } from '../../services/doctores.service';
 import { Footer } from '../footer/footer';
 
-// Marco de las paginas del PERSONAL (administrador y medicos): barra lateral + barra superior + contenido.
-// La ruta que lo usa esta protegida con authGuard, asi que aqui siempre hay una sesion.
 @Component({
   selector: 'app-layout-personal',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Footer],
   templateUrl: './layout-personal.html',
   styleUrl: './layout-personal.scss',
 })
-export class LayoutPersonal {
+export class LayoutPersonal implements OnInit {
   auth = inject(AuthService);
+  private doctoresService = inject(DoctoresService);
   private router = inject(Router);
 
   sidebarAbierto = signal(true);
   menuMovilAbierto = signal(false);
+  nombreMedico = signal('');
 
   etiquetaRol = computed(() => {
     switch (this.auth.rol()) {
       case 'ADMIN':
         return 'Administrador Principal';
       case 'MEDICO':
-        return 'Médico';
+        return this.nombreMedico() || 'Médico';
       default:
         return 'Personal';
     }
   });
+
+  ngOnInit(): void {
+    if (this.auth.rol() === 'MEDICO') {
+      this.doctoresService.miPerfil().subscribe({
+        next: (doc) => this.nombreMedico.set(`Dr. ${doc.nombres} ${doc.apellidos}`),
+        error: () => { },
+      });
+    }
+  }
 
   alternarSidebar(): void {
     if (window.innerWidth <= 900) {
