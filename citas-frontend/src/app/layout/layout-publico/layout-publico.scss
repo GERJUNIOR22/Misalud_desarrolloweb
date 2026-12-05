@@ -13,26 +13,13 @@
 .marca {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  color: $color-texto;
   text-decoration: none;
 
-  .logo {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: $radio;
-    background: $color-marino-claro;
-    color: #fff;
-  }
-
-  .nombre {
-    display: grid;
-    line-height: 1.15;
-
-    strong { font-size: 1.05rem; color: $color-marino; }
-    small { font-size: 0.72rem; color: $color-neutro; }
+  .logo-img {
+    height: 46px;
+    width: auto;
+    object-fit: contain;
+    display: block;
   }
 }
 
