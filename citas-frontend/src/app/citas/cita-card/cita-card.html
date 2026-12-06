@@ -15,6 +15,15 @@
     <span>{{ cita().fecha }}</span>
     <span>{{ cita().hora }} - {{ cita().horaFin }}</span>
     <strong>S/ {{ cita().doctor.especialidad.precio }}</strong>
+    @if (cita().estadoPago === 'COMPLETADO') {
+      <span class="pago-badge pagado">Pagado · {{ cita().metodoPago }}</span>
+    } @else if (cita().estadoPago === 'PENDIENTE') {
+      <span class="pago-badge pendiente">Pago pendiente ({{ cita().metodoPago }})</span>
+    } @else if (cita().estadoPago === 'RECHAZADO') {
+      <span class="pago-badge sin-pago">Pago rechazado</span>
+    } @else {
+      <span class="pago-badge sin-pago">Sin pago en caja</span>
+    }
   </div>
 
   <footer class="acciones">

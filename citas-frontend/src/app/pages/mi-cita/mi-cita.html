@@ -11,6 +11,42 @@
 
       <div class="codigo">{{ r.codigoCita }}</div>
 
+      @if (avisoRespuesta()) {
+        <p class="aviso-respuesta">{{ avisoRespuesta() }}</p>
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (r.pendienteConfirmacionPaciente && r.estadoCita === 'PENDIENTE') {
+        <div class="reprogramada-box">
+          <strong>Tu cita fue reprogramada</strong>
+          <p>
+            El nuevo horario es el <b>{{ r.fecha }}</b> de <b>{{ r.hora.slice(0, 5) }}</b> a
+            <b>{{ r.horaFin.slice(0, 5) }}</b>. ¿Estás de acuerdo con este cambio?
+          </p>
+          <div class="reprogramada-botones">
+            <button
+              type="button"
+              class="btn-confirmar-reprog"
+              [disabled]="respondiendo()"
+              (click)="responderReprogramacion(true)"
+            >
+              {{ respondiendo() ? 'Guardando...' : 'Confirmar nuevo horario' }}
+            </button>
+            <button
+              type="button"
+              class="btn-rechazar-reprog"
+              [disabled]="respondiendo()"
+              (click)="responderReprogramacion(false)"
+            >
+              No puedo asistir / Cancelar
+            </button>
+          </div>
+        </div>
+      }
+
       <dl>
         <dt>Paciente</dt>
         <dd>{{ r.paciente }}</dd>
@@ -99,6 +135,9 @@
               <span class="item-codigo">{{ c.codigoCita }}</span>
               <span class="item-info">
                 {{ c.fecha }} · {{ c.hora.slice(0, 5) }} · {{ c.doctor }}
+                @if (c.pendienteConfirmacionPaciente && c.estadoCita === 'PENDIENTE') {
+                  <strong class="etiqueta-reprog"> · Reprogramada (por confirmar)</strong>
+                }
               </span>
               <span class="estado" [attr.data-estado]="c.estadoCita">{{ c.estadoCita }}</span>
             </button>

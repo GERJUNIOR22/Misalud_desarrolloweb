@@ -35,6 +35,9 @@ export interface Cita {
   motivo: string;
   estado: EstadoCita;
   observacion: string | null;
+  estadoPago?: 'PENDIENTE' | 'COMPLETADO' | 'RECHAZADO' | null;
+  metodoPago?: string | null;
+  pendienteConfirmacionPaciente?: boolean;
 }
 
 // Cambios de estado que puede hacer el MEDICO (o el ADMIN) segun el ciclo de la cita:

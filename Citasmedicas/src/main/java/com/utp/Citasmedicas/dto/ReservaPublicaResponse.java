@@ -23,7 +23,8 @@ public record ReservaPublicaResponse(
         BigDecimal monto,
         String metodoPago,
         String estadoPago,
-        String numeroOperacion) {
+        String numeroOperacion,
+        boolean pendienteConfirmacionPaciente) {
 
     // "pago" puede ser null si la cita no tiene un pago vigente
     public static ReservaPublicaResponse de(Cita cita, Pago pago) {
@@ -40,6 +41,7 @@ public record ReservaPublicaResponse(
                 pago != null ? pago.getMonto() : null,
                 pago != null ? pago.getMetodo().name() : null,
                 pago != null ? pago.getEstado().name() : null,
-                pago != null ? pago.getNumeroOperacion() : null);
+                pago != null ? pago.getNumeroOperacion() : null,
+                cita.isPendienteConfirmacionPaciente());
     }
 }

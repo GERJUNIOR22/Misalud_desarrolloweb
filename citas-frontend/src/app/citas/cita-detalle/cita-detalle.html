@@ -18,7 +18,14 @@
 
     <dl>
       <dt>Estado</dt>
-      <dd><span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span></dd>
+      <dd>
+        <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
+        @if (c.pendienteConfirmacionPaciente && c.estado === 'PENDIENTE') {
+          <span class="pago-badge pendiente" style="margin-left: 0.5rem;">
+            Esperando confirmación del paciente
+          </span>
+        }
+      </dd>
 
       <dt>Doctor</dt>
       <dd>Dr. {{ c.doctor.nombres }} {{ c.doctor.apellidos }} (CMP {{ c.doctor.colegiatura }})</dd>
@@ -42,6 +49,19 @@
 
       <dt>Precio</dt>
       <dd>S/ {{ c.doctor.especialidad.precio }}</dd>
+
+      <dt>Estado del pago</dt>
+      <dd>
+        @if (c.estadoPago === 'COMPLETADO') {
+          <span class="pago-badge pagado">Pagado ({{ c.metodoPago }})</span>
+        } @else if (c.estadoPago === 'PENDIENTE') {
+          <span class="pago-badge pendiente">Pendiente de cobro en caja ({{ c.metodoPago }})</span>
+        } @else if (c.estadoPago === 'RECHAZADO') {
+          <span class="pago-badge sin-pago">Pago rechazado</span>
+        } @else {
+          <span class="pago-badge sin-pago">No pagado aún (pendiente en caja)</span>
+        }
+      </dd>
     </dl>
 
     @if (fueCanceladaORechazada() && !reprogramando()) {

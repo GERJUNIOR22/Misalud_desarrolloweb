@@ -1,9 +1,13 @@
 package com.utp.Citasmedicas.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 @Entity
 @Table(name = "cita")
@@ -45,6 +49,13 @@ public class Cita {
     @Column(length = 300)
     private String observacion;
 
+    @Column(nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")
+    private boolean pendienteConfirmacionPaciente = false;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "cita", fetch = FetchType.EAGER)
+    private List<Pago> pagos = new ArrayList<>();
+
     public Cita() {
     }
 
@@ -63,6 +74,27 @@ public class Cita {
     // Hora en que termina (ej: 09:00 + 30 min = 09:30)
     public LocalTime getHoraFin() {
         return hora.plusMinutes(duracionMinutos);
+    }
+
+    // Estado del pago mas relevante de la cita (para que el doctor sepa si ya pago)
+    public EstadoPago getEstadoPago() {
+        Pago p = pagoVigente();
+        return p != null ? p.getEstado() : null;
+    }
+
+    public MetodoPago getMetodoPago() {
+        Pago p = pagoVigente();
+        return p != null ? p.getMetodo() : null;
+    }
+
+    private Pago pagoVigente() {
+        if (pagos == null || pagos.isEmpty()) return null;
+        return pagos.stream()
+                .filter(p -> p.getEstado() != EstadoPago.RECHAZADO)
+                .max(Comparator.comparing(Pago::getFechaPago))
+                .orElseGet(() -> pagos.stream()
+                        .max(Comparator.comparing(Pago::getFechaPago))
+                        .orElse(null));
     }
 
     public String getCodigo() {
@@ -135,5 +167,13 @@ public class Cita {
 
     public void setObservacion(String observacion) {
         this.observacion = observacion;
+    }
+
+    public boolean isPendienteConfirmacionPaciente() {
+        return pendienteConfirmacionPaciente;
+    }
+
+    public void setPendienteConfirmacionPaciente(boolean pendienteConfirmacionPaciente) {
+        this.pendienteConfirmacionPaciente = pendienteConfirmacionPaciente;
     }
 }

@@ -80,4 +80,15 @@ public class PublicoController {
     public ReservaPublicaResponse consultar(@PathVariable String codigo, @RequestParam String dni) {
         return reservaService.consultar(codigo, dni);
     }
+
+    // PUT /api/publico/citas/CIT-00007/reprogramacion?dni=71234567&aceptar=true
+    @PutMapping("/citas/{codigo}/reprogramacion")
+    public ReservaPublicaResponse responderReprogramacion(@PathVariable String codigo,
+                                                        @RequestParam String dni,
+                                                        @RequestParam boolean aceptar) {
+        if (!dni.matches("\\d{8}")) {
+            throw new com.utp.Citasmedicas.exception.ReglaNegocioException("El DNI debe tener 8 digitos");
+        }
+        return reservaService.responderReprogramacion(codigo, dni, aceptar);
+    }
 }

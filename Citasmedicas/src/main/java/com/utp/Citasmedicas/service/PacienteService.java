@@ -21,7 +21,8 @@ public class PacienteService {
         this.reniecService = reniecService;
     }
 
-    // Autocompletar por DNI: primero la ficha guardada; si no hay, se consulta RENIEC
+    // Autocompletar por DNI: primero la ficha guardada; si no hay, se consulta
+    // RENIEC
     public DatosDni consultarDni(String dni) {
         if (dni == null || !dni.matches("\\d{8}")) {
             throw new ReglaNegocioException("El DNI debe tener 8 digitos");

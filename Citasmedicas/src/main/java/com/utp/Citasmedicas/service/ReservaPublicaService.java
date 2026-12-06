@@ -120,4 +120,34 @@ public class ReservaPublicaService {
             return ReservaPublicaResponse.de(c, vigente);
         }).toList();
     }
+
+    // El paciente confirma o rechaza una cita que fue reprogramada por la clinica
+    @Transactional
+    public ReservaPublicaResponse responderReprogramacion(String codigo, String dni, boolean aceptar) {
+        Cita cita = citaRepository.findById(codigo)
+                .filter(c -> c.getPaciente().getDni().equals(dni))
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontro una cita con ese codigo y DNI"));
+
+        if (!cita.isPendienteConfirmacionPaciente() || cita.getEstado() != EstadoCita.PENDIENTE) {
+            throw new ReglaNegocioException("Esta cita no tiene una reprogramacion pendiente por confirmar");
+        }
+
+        if (aceptar) {
+            cita.setEstado(EstadoCita.CONFIRMADA);
+        } else {
+            cita.setEstado(EstadoCita.CANCELADA);
+            if (cita.getObservacion() == null || cita.getObservacion().isBlank()) {
+                cita.setObservacion("Reprogramacion rechazada por el paciente");
+            }
+        }
+        cita.setPendienteConfirmacionPaciente(false);
+        citaRepository.save(cita);
+
+        Pago vigente = pagoRepository.findByCitaCodigo(codigo).stream()
+                .filter(p -> p.getEstado() != EstadoPago.RECHAZADO)
+                .findFirst()
+                .orElse(null);
+        return ReservaPublicaResponse.de(cita, vigente);
+    }
 }

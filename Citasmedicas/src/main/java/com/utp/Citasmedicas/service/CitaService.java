@@ -219,6 +219,7 @@ public class CitaService {
         }
 
         cita.setEstado(nuevo);
+        cita.setPendienteConfirmacionPaciente(false);
         if (request.getObservacion() != null && !request.getObservacion().isBlank()) {
             cita.setObservacion(request.getObservacion());
         }
@@ -277,6 +278,7 @@ public class CitaService {
         cita.setFecha(fecha);
         cita.setHora(inicio);
         cita.setEstado(EstadoCita.PENDIENTE);
+        cita.setPendienteConfirmacionPaciente(true);
         if (request.getObservacion() != null && !request.getObservacion().isBlank()) {
             cita.setObservacion(request.getObservacion().trim());
         }

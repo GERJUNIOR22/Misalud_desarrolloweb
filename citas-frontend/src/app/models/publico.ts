@@ -45,6 +45,7 @@ export interface ReservaPublicaResponse {
   metodoPago: string | null;
   estadoPago: string | null;
   numeroOperacion: string | null;
+  pendienteConfirmacionPaciente?: boolean;
 }
 
 // Lo que viaja en el "state" de la navegacion hacia /mi-cita (asi el DNI no queda en la URL)

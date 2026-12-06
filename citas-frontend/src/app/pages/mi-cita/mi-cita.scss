@@ -177,4 +177,58 @@
     background: $color-marino-claro;
     color: #fff;
   }
+
+  .aviso-respuesta {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: $radio;
+    background: #e6f4ec;
+    color: $color-exito;
+    font-weight: 600;
+  }
+
+  .reprogramada-box {
+    width: 100%;
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border-radius: $radio;
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    text-align: left;
+
+    strong {
+      color: #7c5800;
+      font-size: 1rem;
+    }
+
+    p {
+      color: #5d4200;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .reprogramada-botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-confirmar-reprog {
+      @include boton-base;
+      background: $color-exito;
+      color: #fff;
+    }
+
+    .btn-rechazar-reprog {
+      @include boton-base;
+      background: $color-peligro;
+      color: #fff;
+    }
+  }
+
+  .etiqueta-reprog {
+    color: #b45309;
+    font-size: 0.82rem;
+  }
 }

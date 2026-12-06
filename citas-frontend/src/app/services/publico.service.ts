@@ -46,4 +46,13 @@ export class PublicoService {
       params: { dni },
     });
   }
+
+  // Paciente confirma o rechaza una cita reprogramada
+  responderReprogramacion(codigo: string, dni: string, aceptar: boolean) {
+    return this.http.put<ReservaPublicaResponse>(
+      `${this.api}/citas/${encodeURIComponent(codigo)}/reprogramacion`,
+      null,
+      { params: { dni, aceptar } },
+    );
+  }
 }

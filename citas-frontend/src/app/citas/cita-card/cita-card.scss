@@ -44,6 +44,29 @@
     align-items: center;
   }
 
+  .pago-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+
+    &.pagado {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    &.pendiente {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    &.sin-pago {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  }
+
   .acciones {
     display: flex;
     justify-content: space-between;

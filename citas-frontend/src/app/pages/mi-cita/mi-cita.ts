@@ -37,7 +37,9 @@ export class MiCita implements OnInit {
   reserva = signal<ReservaPublicaResponse | null>(null);
   lista = signal<ReservaPublicaResponse[]>([]); // resultados de la busqueda solo con DNI
   cargando = signal(false);
+  respondiendo = signal(false);
   error = signal('');
+  avisoRespuesta = signal('');
   esNueva = signal(false); // true cuando se llega justo despues de reservar
 
   ngOnInit(): void {
@@ -87,12 +89,44 @@ export class MiCita implements OnInit {
   // Elegir una cita de la lista de resultados
   verCita(r: ReservaPublicaResponse): void {
     this.esNueva.set(false);
+    this.avisoRespuesta.set('');
+    this.error.set('');
     this.reserva.set(r);
   }
 
   // Volver desde el detalle a la lista (o al formulario si fue busqueda por codigo)
   volverALista(): void {
+    this.avisoRespuesta.set('');
+    this.error.set('');
     this.reserva.set(null);
+  }
+
+  responderReprogramacion(aceptar: boolean): void {
+    const r = this.reserva();
+    if (!r) return;
+
+    this.respondiendo.set(true);
+    this.error.set('');
+    this.avisoRespuesta.set('');
+
+    this.publico.responderReprogramacion(r.codigoCita, r.dniPaciente, aceptar).subscribe({
+      next: (actualizada) => {
+        this.reserva.set(actualizada);
+        this.lista.update((items) =>
+          items.map((item) => (item.codigoCita === actualizada.codigoCita ? actualizada : item)),
+        );
+        this.respondiendo.set(false);
+        this.avisoRespuesta.set(
+          aceptar
+            ? '¡Gracias! Confirmaste el nuevo horario de tu cita.'
+            : 'La cita fue cancelada. Si deseas otro horario, puedes reservar o comunicarte con la clínica.',
+        );
+      },
+      error: (err: HttpErrorResponse) => {
+        this.respondiendo.set(false);
+        this.error.set(mensajeDeError(err, 'No se pudo registrar tu respuesta. Intenta de nuevo.'));
+      },
+    });
   }
 
   private buscarPorDni(): void {

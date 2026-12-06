@@ -44,6 +44,29 @@
     &[data-estado='RECHAZADA'] { background: $color-peligro; }
   }
 
+  .pago-badge {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    &.pagado {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    &.pendiente {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    &.sin-pago {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+  }
+
   .aviso {
     padding: 0.6rem $espaciado;
     border-radius: $radio;
