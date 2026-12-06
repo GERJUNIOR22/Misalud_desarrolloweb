@@ -147,6 +147,10 @@ public class CitaService {
                 .orElseThrow(() -> new ReglaNegocioException(
                         "No existe un doctor con colegiatura " + request.getColegiaturaDoctor()));
 
+        if (doctor.getUsuario() != null && !doctor.getUsuario().isActivo()) {
+            throw new ReglaNegocioException("El médico se encuentra inactivo y no puede recibir nuevas citas");
+        }
+
         // Regla 1b: el MEDICO solo agenda en SU propia agenda (por ejemplo, un control de seguimiento)
         if (rol.equals("MEDICO") && !correo.equals(doctor.getCorreo())) {
             throw new SecurityException("El medico solo puede reservar citas en su propia agenda");

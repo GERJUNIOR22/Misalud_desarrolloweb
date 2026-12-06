@@ -16,6 +16,8 @@ public interface CitaRepository extends JpaRepository<Cita, String> {
 
     List<Cita> findByPacienteDniOrderByFechaDescHoraDesc(String dni);
 
+    boolean existsByDoctorColegiaturaAndEstadoIn(String colegiatura, List<EstadoCita> estados);
+
     // JPQL: citas que ocupan la agenda del doctor ese dia
     // (las CANCELADAS y RECHAZADAS no ocupan)
     @Query("SELECT c FROM Cita c WHERE c.doctor.colegiatura = :colegiatura " +

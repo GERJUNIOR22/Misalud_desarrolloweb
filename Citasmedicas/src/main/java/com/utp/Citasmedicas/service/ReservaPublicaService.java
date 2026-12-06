@@ -54,6 +54,7 @@ public class ReservaPublicaService {
     public List<DoctorPublico> doctores(Long idEspecialidad) {
         return doctorRepository.findAll().stream()
                 .filter(d -> d.getEspecialidad() != null && d.getEspecialidad().isActivo())
+                .filter(d -> d.getUsuario() == null || d.getUsuario().isActivo())
                 .filter(d -> idEspecialidad == null || idEspecialidad.equals(d.getEspecialidad().getIdEspecialidad()))
                 .map(d -> new DoctorPublico(d.getColegiatura(), d.getNombres(), d.getApellidos(),
                         d.getEspecialidad().getIdEspecialidad(), d.getEspecialidad().getNombre()))

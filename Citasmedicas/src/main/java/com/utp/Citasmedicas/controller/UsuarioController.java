@@ -2,6 +2,7 @@ package com.utp.Citasmedicas.controller;
 
 import com.utp.Citasmedicas.dto.UsuarioResponse;
 import com.utp.Citasmedicas.entity.Usuario;
+import com.utp.Citasmedicas.exception.ReglaNegocioException;
 import java.util.List;
 import com.utp.Citasmedicas.service.UsuarioService;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,8 @@ public class UsuarioController {
             return ResponseEntity.ok(Map.of(
                     "correo", usuario.getCorreo(),
                     "activo", usuario.isActivo()));
+        } catch (ReglaNegocioException e) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
         } catch (RuntimeException e) {
             return ResponseEntity.status(404).body(Map.of("mensaje", e.getMessage()));
         }
