@@ -1,0 +1,6 @@
+target/
+*.log
+*.sql
+.git/
+.gitignore
+API.md
