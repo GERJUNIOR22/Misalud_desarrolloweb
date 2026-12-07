@@ -1,2 +1,2 @@
-// Direccion del backend Spring Boot. Si cambia, solo se modifica aqui.
-export const API_URL = 'http://localhost:8080';
+// Dirección del backend Spring Boot desplegado en Render
+export const API_URL = 'https://misalud-desarrolloweb.onrender.com';
